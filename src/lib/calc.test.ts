@@ -140,7 +140,11 @@ describe("calculateJobTotal", () => {
   })
 
   it("rejects negative values", () => {
-    expect(() => calculateJobTotal({ ...base, start: "09:00", end: "10:00", driveMinutes: -5 })).toThrow()
-    expect(() => calculateJobTotal({ ...base, start: "09:00", end: "10:00", hourlyRate: -1 })).toThrow()
+    expect(() =>
+      calculateJobTotal({ ...base, start: "09:00", end: "10:00", driveMinutes: -5 }),
+    ).toThrow()
+    expect(() =>
+      calculateJobTotal({ ...base, start: "09:00", end: "10:00", hourlyRate: -1 }),
+    ).toThrow()
   })
 })

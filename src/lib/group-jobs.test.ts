@@ -4,8 +4,16 @@ import { groupJobsByMonth } from "./group-jobs"
 
 function job(id: string, date: string, start = "09:00"): Job {
   return {
-    id, date, start, end: "10:00", name: "Test", client: "Client",
-    driveMinutes: 0, hourlyRate: 100, driveRate: 100, status: "open",
+    id,
+    date,
+    start,
+    end: "10:00",
+    name: "Test",
+    client: "Client",
+    driveMinutes: 0,
+    hourlyRate: 100,
+    driveRate: 100,
+    status: "open",
   }
 }
 
