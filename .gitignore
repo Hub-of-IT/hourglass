@@ -23,7 +23,7 @@ dist-ssr
 *.sln
 *.sw?
 
-# Secrets (Supabase keys etc.)
+# Secrets (database password etc.)
 .env
 .env.*
 !.env.example

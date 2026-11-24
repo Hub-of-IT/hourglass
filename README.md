@@ -11,4 +11,4 @@ npm run build   # type-check + production build
 npm run lint
 ```
 
-Secrets (e.g. Supabase keys) go in `.env`, which is git-ignored. Use fake data only.
+Secrets (e.g. the database password) go in `.env`, which is git-ignored. Use fake data only.

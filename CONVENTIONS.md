@@ -11,7 +11,29 @@ Everything else below is by convention.
 ## Stack
 
 React 19 + TypeScript + Vite, Tailwind v4, shadcn/ui (base-lyra) with
-Phosphor icons, React Router, TanStack Query, Supabase, date-fns, Vitest.
+Phosphor icons, React Router, TanStack Query, date-fns, Vitest.
+
+Database: plain PostgreSQL 17 in Docker (`docker-compose.yml`), no Supabase and
+no ORM. The goal is to learn SQL and schema design directly. A server is only
+built when a feature needs one (sync between devices, other users, sending
+mail). Until then the app works with local data.
+
+## Database
+
+- Start it with `docker compose up -d`. Credentials live in `.env`
+  (git-ignored), `.env.example` shows the keys.
+- Schema changes are numbered SQL files in `db/migrations/`, applied in order
+  and never edited after they are applied (`001_create_jobs.sql`). A change
+  means a new file.
+- SQL is written by hand with the `pg` driver. No ORM. Query functions go in
+  `lib/` like any other logic, and follow the same banner rules.
+- Names: tables plural `snake_case` (`jobs`), columns `snake_case`
+  (`drive_minutes`), primary key `id`, foreign keys `<table_singular>_id`.
+- Money is an integer column in Rappen (`amount_rappen integer`) with a
+  `CHECK (... >= 0)`, so the database enforces the domain rule too.
+  Dates are `date`, times are `time`, never strings.
+- Constrain everything the domain forbids (`NOT NULL`, `CHECK`, `UNIQUE`,
+  foreign keys). Invalid data must be rejected, as in the code.
 
 ## Formatting
 
@@ -136,6 +158,7 @@ Only `App.tsx` uses a default export. Everything else is a named export.
 
 - Small commits that say what changed and why, in the imperative
   ("Add calculateJobTotal with Vitest tests").
-- Never commit secrets. They live in `.env` (git-ignored).
+- Never commit secrets (database password, keys). They live in `.env`
+  (git-ignored).
 - **Fake data only** in the repo (`lib/fake-jobs.ts`), as the README says.
 - Before pushing: `npm run format:check && npm run lint && npm run build && npm test`.
