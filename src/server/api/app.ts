@@ -1,9 +1,29 @@
 import { Hono } from "hono"
+import { pool } from "../db/pool.ts"
+
+type JobStatus = {
+  job_status_id:        number
+  job_status_txt_short: string
+  job_status_txt_long:  string
+}
 
 export const app = new Hono()
 
 /** Answers "is the API running?" so a browser or a monitor can check quickly. */
 app.get("/health", (p_c) => p_c.json({ ok: true }))
+
+/** Lists the job statuses (open, invoiced, paid). Only the columns the app needs, no audit fields. */
+app.get("/job-statuses", async (p_c) => {
+  const v_result = await pool.query<JobStatus>(
+    `SELECT j.job_status_id
+           ,j.job_status_txt_short
+           ,j.job_status_txt_long
+       FROM job_status_e j
+      ORDER BY j.job_status_id`,
+  )
+
+  return p_c.json(v_result.rows)
+})
 
 // #	What you do	                                                                                                Done when
 // 1	Install pg. Write a small script that connects with the .env login and runs SELECT 1.	                    It prints 1.
