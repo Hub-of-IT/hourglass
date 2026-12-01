@@ -1,0 +1,23 @@
+CREATE TABLE job_e (
+  job_id              INTEGER       GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  job_name            VARCHAR(100)  NOT NULL,
+  customer_id         uuid          NOT NULL REFERENCES customer_e (customer_id),
+  language_id         INTEGER       NOT NULL REFERENCES language_e (language_id),
+  job_status_id       INTEGER       NOT NULL REFERENCES job_status_e (job_status_id),
+  job_date            DATE          NOT NULL,
+  start_time          TIME          NOT NULL,
+  end_time            TIME          NOT NULL,
+  drive_minutes       INTEGER       NOT NULL DEFAULT 0 CHECK (drive_minutes >= 0),
+  hourly_rate_rappen  INTEGER       NOT NULL CHECK (hourly_rate_rappen >= 0),
+  drive_rate_rappen   INTEGER       NOT NULL CHECK (drive_rate_rappen >= 0),
+  minimum_minutes     INTEGER       NOT NULL DEFAULT 0 CHECK (minimum_minutes >= 0),
+  rounding_minutes    SMALLINT      NOT NULL DEFAULT 0 CHECK (rounding_minutes IN (0, 15, 30)),
+  is_remote           BOOLEAN       NOT NULL,
+  location_adr_id     INTEGER       REFERENCES adr_e (adr_id),
+  created_at          TIMESTAMPTZ   NOT NULL DEFAULT NOW(),
+  updated_at          TIMESTAMPTZ,
+  created_by          uuid          NOT NULL REFERENCES user_e (user_id) ON DELETE RESTRICT,
+  updated_by          uuid          REFERENCES user_e (user_id) ON DELETE SET NULL,
+  CONSTRAINT job_e_times_chk    CHECK (start_time <> end_time),
+  CONSTRAINT job_e_location_chk CHECK (is_remote = (location_adr_id IS NULL))
+);
