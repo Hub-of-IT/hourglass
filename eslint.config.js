@@ -24,9 +24,10 @@ export default defineConfig([
     },
   },
   {
-    // Logic lives in src/lib. Prettier skips this folder (see .prettierignore),
-    // so ESLint enforces the hand-written style from CONVENTIONS.md here.
-    files: ["src/lib/**/*.ts"],
+    // Logic lives in src/lib and the API in src/server. Prettier skips both
+    // (see .prettierignore), so ESLint enforces the hand-written style from
+    // CONVENTIONS.md here.
+    files: ["src/lib/**/*.ts", "src/server/**/*.ts"],
     ignores: ["**/*.test.ts"],
     plugins: { jsdoc, "@stylistic": stylistic },
     rules: {

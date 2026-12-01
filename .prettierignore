@@ -5,3 +5,5 @@ src/components/ui
 src/index.css
 src/lib/**/*.ts
 !src/lib/**/*.test.ts
+src/server/**/*.ts
+!src/server/**/*.test.ts

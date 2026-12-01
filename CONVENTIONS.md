@@ -14,19 +14,19 @@ React 19 + TypeScript + Vite, Tailwind v4, shadcn/ui (base-lyra) with
 Phosphor icons, React Router, TanStack Query, date-fns, Vitest.
 
 Database: plain PostgreSQL 17 in Docker (`docker-compose.yml`), no Supabase and
-no ORM. The goal is to learn SQL and schema design directly. A server is only
-built when a feature needs one (sync between devices, other users, sending
-mail). Until then the app works with local data.
+no ORM. The goal is to learn SQL and schema design directly. The browser talks
+to a small Node API (Hono, in `src/server/api`), and the API talks to
+Postgres with the `pg` driver.
 
 ## Database
 
 - Start it with `docker compose up -d`. Credentials live in `.env`
   (git-ignored), `.env.example` shows the keys.
-- Schema changes are numbered SQL files in `db/migrations/`, applied in order
-  and never edited after they are applied (`001_create_jobs.sql`). A change
-  means a new file.
-- SQL is written by hand with the `pg` driver. No ORM. Query functions go in
-  `lib/` like any other logic, and follow the same banner rules.
+- Each table is one file in `src/server/db/table/`, named after the table
+  (`job_e.sql`). A table that references another is created after it.
+- SQL is written by hand with the `pg` driver. No ORM. The API and its query
+  functions live in `src/server/` and follow the same style rules as
+  `src/lib/` (banners, prefixes).
 - Names: tables plural `snake_case` (`jobs`), columns `snake_case`
   (`drive_minutes`), primary key `id`, foreign keys `<table_singular>_id`.
 - Money is an integer column in Rappen (`amount_rappen integer`) with a
@@ -43,19 +43,20 @@ mail). Until then the app works with local data.
   without changing files.
 - `src/components/ui/` (shadcn) and `src/index.css` are excluded in
   `.prettierignore` because the shadcn CLI generates them.
-- **`src/lib/` is not formatted by Prettier.** It is listed in
-  `.prettierignore` (test files excepted), and ESLint enforces the layout there
-  instead (`eslint.config.js`, the `src/lib` block). `npm run lint` checks it,
-  and `npx eslint src/lib --fix` fixes what can be fixed automatically.
-- What ESLint enforces in `src/lib/`: no semicolons, double quotes, 2-space
+- **`src/lib/` and `src/server/` are not formatted by Prettier.** They are
+  listed in `.prettierignore` (test files excepted), and ESLint enforces the
+  layout there instead (`eslint.config.js`, the `src/lib` / `src/server`
+  block). `npm run lint` checks them, and `npx eslint src/lib src/server --fix`
+  fixes what can be fixed automatically.
+- What ESLint enforces in `src/lib/` and `src/server/`: no semicolons, double quotes, 2-space
   indent, trailing commas, spaces inside `{ }` only, no trailing spaces, max
   one blank line, code lines up to 100 columns (comments may be longer), a
   braceless `if` puts its body on the next line, and a blank line before every
   `return`.
 - What ESLint cannot do, so it stays by hand: the aligned columns in types,
   the position of trailing `//` comments, and the exact width of the banner.
-- Everything outside `src/lib/` is auto-formatted by Prettier. Do not hand-align
-  code there.
+- Everything outside `src/lib/` and `src/server/` is auto-formatted by
+  Prettier. Do not hand-align code there.
 
 ## Naming and layout
 
@@ -66,17 +67,19 @@ mail). Until then the app works with local data.
 | Test                 | next to the code, `<name>.test.ts`       | `calc.test.ts`                  |
 | Component            | named export, `PascalCase`               | `export function JobCard`       |
 | Function             | `camelCase`, verbs for functions         | `calculateJobTotal`             |
-| Variable             | `camelCase` (prefixes in `src/lib/`)     | `workedMinutes`                 |
+| Variable             | `camelCase` (prefixes in lib, server)    | `workedMinutes`                 |
 | Type                 | `PascalCase`, `type` not `interface`     | `type Job = { ... }`            |
 
-**Prefixes in `src/lib/`** (ESLint enforces them, `naming-convention`):
+**Prefixes in `src/lib/` and `src/server/`** (ESLint enforces them,
+`naming-convention`):
 parameters start with `p_` (including callback parameters), local variables
 with `v_` (including loop variables), non-exported module constants with
 `GLOBAL_` in upper case, then the name in `camelCase` (`p_ratePerHour`,
 `v_result`, `GLOBAL_MINUTES_PER_DAY`). Exported names stay plain camelCase,
 because they are the public API used by other files (`formatCHF`, `fakeJobs`).
-Components and everything outside `src/lib/` use plain names. Destructuring
-is not used for locals in `src/lib/`, because it cannot take the `v_` prefix.
+Components and everything outside `src/lib/` and `src/server/` use plain
+names. Destructuring is not used for locals there, because it cannot take the
+`v_` prefix.
 
 Folders under `src/`:
 
@@ -85,6 +88,8 @@ Folders under `src/`:
 - `components/ui/` shadcn-generated primitives. Add with the shadcn CLI,
   avoid hand-editing
 - `lib/` pure logic and helpers, no React
+- `server/` the Node API (`api/`) and the database (`db/table/`, one SQL file
+  per table). Never imported by the browser code
 - `types/` shared types
 
 Only `App.tsx` uses a default export. Everything else is a named export.
@@ -128,12 +133,13 @@ Only `App.tsx` uses a default export. Everything else is a named export.
 ## Comments
 
 - Explain **why**, not what. Do not narrate obvious code.
-- **Type fields in `src/lib/`:** one aligned column of fields, with a trailing
-  `//` comment for anything with a unit or format (for example
-  `// CHF per hour`). Trade-off: editors do not show `//` comments on hover.
-  Standalone types (`Rounding`) and everything outside `src/lib/` use
-  `/** ... */`.
-- **Every function in `src/lib/` needs a banner.** ESLint enforces this
+- **Type fields in `src/lib/` and `src/server/`:** one aligned column of
+  fields, with a trailing `//` comment for anything with a unit or format (for
+  example `// CHF per hour`). Trade-off: editors do not show `//` comments on
+  hover. Standalone types (`Rounding`) and everything outside those folders
+  use `/** ... */`.
+- **Every function declaration in `src/lib/` and `src/server/` needs a
+  banner.** ESLint enforces this
   (`jsdoc/require-jsdoc`), so a missing one fails `npm run lint`. Layout:
   - Opens with `/** ` then stars (**not** `/***`, which is not a doc comment
     to JSDoc, ESLint or the editor), closes with ` ***/`, 112 characters wide.
@@ -143,8 +149,8 @@ Only `App.tsx` uses a default export. Everything else is a named export.
 - Use the real tags `@param` and `@returns` (lowercase).
 - Keep comments true: when behaviour or a unit changes, update the comment in
   the same commit.
-- Functions in `src/lib/` build a `v_result` and return it on one line at the
-  end. Guard clauses may return early.
+- Functions in `src/lib/` and `src/server/` build a `v_result` and return it on
+  one line at the end. Guard clauses may return early.
 
 ## Tests
 
